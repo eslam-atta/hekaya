@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حكاية</title>
+<meta name="description" content="بوست جديد كل ساعة. حكايات عميقة عن التجارب الشخصية، مقسمة أقسام.">
+<meta name="theme-color" content="#1a1714">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="حكاية">
+<link rel="icon" href="icon-192.png" sizes="192x192">
+<style>
+  :root{
+    --paper:#f4efe4;
+    --card:#fffdf8;
+    --ink:#1a1714;
+    --ink-soft:#5c554b;
+    --line:rgba(26,23,20,.12);
+    --accent:#7a1f1f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Noto Naskh Arabic","Amiri","Scheherazade New","Segoe UI",Tahoma,serif;
+    min-height:100vh;
+    padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px);
+    display:flex;flex-direction:column;
+  }
+  header{
+    position:sticky;top:0;z-index:10;
+    background:rgba(244,239,228,.94);
+    backdrop-filter:blur(8px);
+    padding:14px 18px 10px;
+    border-bottom:1px solid var(--line);
+  }
+  .bar{display:flex;align-items:center;gap:10px}
+  .brand{flex:1;min-width:0}
+  h1{font-size:22px;margin:0;font-weight:700;letter-spacing:0}
+  .sub{font-size:12.5px;color:var(--ink-soft);margin-top:2px}
+  #install{
+    display:none;border:1px solid var(--line);background:var(--ink);color:var(--paper);
+    font-family:inherit;font-size:13px;padding:8px 12px;border-radius:999px;cursor:pointer;
+  }
+  nav{
+    display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  nav::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--ink);
+    font-family:inherit;font-size:14.5px;padding:8px 15px;border-radius:999px;cursor:pointer;
+    transition:background .15s ease,color .15s ease;
+  }
+  .chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  main{flex:1;padding:18px 16px 0;max-width:640px;width:100%;margin:0 auto}
+  article{
+    background:var(--card);border:1px solid rgba(26,23,20,.08);border-radius:20px;
+    padding:26px 22px 24px;box-shadow:0 1px 2px rgba(26,23,20,.05);
+  }
+  #text{font-size:19px;line-height:2.05;margin:0}
+  #text p{margin:0 0 14px}
+  #text p:last-child{margin-bottom:0}
+  #text p:first-child{font-weight:700}
+  .actions{display:flex;gap:10px;margin-top:22px}
+  .btn{
+    flex:1;font-family:inherit;font-size:16px;padding:14px 10px;border-radius:14px;
+    border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;
+  }
+  .btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .btn:active{transform:translateY(1px)}
+  .meta{
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:13px;color:var(--ink-soft);margin:16px 4px 0;gap:12px;
+  }
+  .meta b{font-weight:700;color:var(--ink)}
+  #toast{
+    position:fixed;right:50%;transform:translateX(50%) translateY(20px);
+    bottom:calc(env(safe-area-inset-bottom) + 22px);
+    background:var(--ink);color:var(--paper);font-size:14.5px;
+    padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;
+    transition:opacity .2s ease,transform .2s ease;z-index:50;font-family:inherit;
+  }
+  #toast.show{opacity:1;transform:translateX(50%) translateY(0)}
+  .empty{font-size:16px;color:var(--ink-soft);text-align:center;padding:40px 10px}
+  .offline{
+    display:none;background:#efe4cf;color:#5a4a2c;font-size:12.5px;text-align:center;
+    padding:6px 10px;border-bottom:1px solid var(--line);
+  }
+  body.is-offline .offline{display:block}
+</style>
+</head>
+<body>
+<div class="offline">إنت أوفلاين. التطبيق شغال من الموبايل، والبوست بيتغير كل ساعة زي ما هو.</div>
+<header>
+  <div class="bar">
+    <div class="brand">
+      <h1>حكاية</h1>
+      <div class="sub">بوست جديد كل ساعة</div>
+    </div>
+    <button id="install" type="button">ثبّت التطبيق</button>
+  </div>
+  <nav id="cats" aria-label="الأقسام"></nav>
+</header>
+<main>
+  <article>
+    <div id="text"><p class="empty">لحظة…</p></div>
+    <div class="actions">
+      <button class="btn primary" id="copy" type="button">انسخ البوست</button>
+      <button class="btn" id="share" type="button">شارك على فيسبوك</button>
+    </div>
+  </article>
+  <div class="meta">
+    <span>القسم: <b id="catName">—</b></span>
+    <span>البوست الجاي بعد <b id="left">—</b></span>
+  </div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  "use strict";
+  var DATA_URL = "posts.json";
+  var LS_CAT = "hekaya.cat";
+  var data = null, current = null, currentCat = null;
+
+  var elText = document.getElementById("text");
+  var elCats = document.getElementById("cats");
+  var elCopy = document.getElementById("copy");
+  var elShare = document.getElementById("share");
+  var elLeft = document.getElementById("left");
+  var elCatName = document.getElementById("catName");
+  var elToast = document.getElementById("toast");
+  var elInstall = document.getElementById("install");
+
+  function toast(msg){
+    elToast.textContent = msg;
+    elToast.classList.add("show");
+    clearTimeout(toast.t);
+    toast.t = setTimeout(function(){ elToast.classList.remove("show"); }, 1800);
+  }
+
+  function hashStr(s){
+    var h = 2166136261;
+    for (var i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function mulberry32(a){
+    return function(){
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  // Deterministic: same post for everyone in the same clock hour.
+  function pickPost(list, cat, hour){
+    var n = list.length;
+    if (!n) return null;
+    var round = Math.floor(hour / n);
+    var pos = hour % n;
+    var rnd = mulberry32((hashStr(cat) ^ Math.imul(round + 1, 0x9E3779B1)) >>> 0);
+    var idx = [];
+    for (var i=0;i<n;i++) idx.push(i);
+    for (var j=n-1;j>0;j--){
+      var k = Math.floor(rnd() * (j + 1));
+      var tmp = idx[j]; idx[j] = idx[k]; idx[k] = tmp;
+    }
+    return list[idx[pos]];
+  }
+
+  function postsOf(cat){
+    return data.posts.filter(function(p){ return p.cat === cat; });
+  }
+
+  function render(){
+    if (!data) return;
+    var list = postsOf(currentCat);
+    var hour = Math.floor(Date.now() / 3600000);
+    current = pickPost(list, currentCat, hour);
+    if (!current){
+      elText.innerHTML = '<p class="empty">مفيش بوستات في القسم ده لسه.</p>';
+      return;
+    }
+    elText.innerHTML = "";
+    current.text.split("\n").forEach(function(line){
+      if (!line.trim()) return;
+      var p = document.createElement("p");
+      p.textContent = line;
+      elText.appendChild(p);
+    });
+    var cat = data.categories.filter(function(c){ return c.id === currentCat; })[0];
+    elCatName.textContent = cat ? cat.name : "—";
+    var pos = list.indexOf(current) + 1;
+    elCopy.textContent = "انسخ البوست";
+    document.title = "حكاية · " + (cat ? cat.name : "");
+  }
+
+  function paintCats(){
+    elCats.innerHTML = "";
+    data.categories.forEach(function(c){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = c.name;
+      b.setAttribute("aria-pressed", c.id === currentCat ? "true" : "false");
+      b.addEventListener("click", function(){
+        if (currentCat === c.id) return;
+        currentCat = c.id;
+        try { localStorage.setItem(LS_CAT, c.id); } catch(e){}
+        paintCats();
+        render();
+      });
+      elCats.appendChild(b);
+    });
+  }
+
+  var arNum = new Intl.NumberFormat("ar-EG", {minimumIntegerDigits:2});
+  function tick(){
+    var now = new Date();
+    var msLeft = 3600000 - (now.getTime() % 3600000);
+    var total = Math.ceil(msLeft / 1000);
+    var m = Math.floor(total / 60), s = total % 60;
+    elLeft.textContent = arNum.format(m) + ":" + arNum.format(s);
+    if (total >= 3599 || total <= 1) render();
+  }
+
+  function postText(){ return current ? current.text : ""; }
+
+  function doCopy(){
+    var text = postText();
+    if (!text) return;
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly","");
+      ta.style.position = "fixed"; ta.style.top = "-1000px";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); toast("اتنسخ، جاهز للصق"); }
+      catch(e){ toast("مقدرتش أنسخ، حدد النص بإيدك"); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast("اتنسخ، جاهز للصق"); }, fallback);
+    } else fallback();
+  }
+
+  function doShare(){
+    var text = postText();
+    if (!text) return;
+    if (navigator.share){
+      navigator.share({ title: "حكاية", text: text }).catch(function(){});
+      return;
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text);
+    } catch(e){}
+    var url = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(location.href) +
+              "&quote=" + encodeURIComponent(text);
+    window.open(url, "_blank", "noopener");
+    toast("النص اتنسخ، الصقه في البوست");
+  }
+
+  elCopy.addEventListener("click", doCopy);
+  elShare.addEventListener("click", doShare);
+
+  var deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+    elInstall.style.display = "inline-block";
+  });
+  elInstall.addEventListener("click", function(){
+    if (!deferredPrompt){ toast("من قائمة المتصفح: إضافة إلى الشاشة الرئيسية"); return; }
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(){ deferredPrompt = null; elInstall.style.display = "none"; });
+  });
+  window.addEventListener("appinstalled", function(){ elInstall.style.display = "none"; });
+  if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone){
+    elInstall.style.display = "none";
+  }
+
+  function setOffline(){
+    document.body.classList.toggle("is-offline", !navigator.onLine);
+  }
+  window.addEventListener("online", setOffline);
+  window.addEventListener("offline", setOffline);
+  setOffline();
+
+  function start(){
+    try { currentCat = localStorage.getItem(LS_CAT); } catch(e){}
+    if (!currentCat || !data.categories.some(function(c){ return c.id === currentCat; })){
+      currentCat = data.categories[0].id;
+    }
+    paintCats();
+    render();
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  function load(){
+    fetch(DATA_URL, {cache: "no-store"}).then(function(r){
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    }).then(function(json){
+      data = json;
+      start();
+    }).catch(function(){
+      // offline first load of data: try cache
+      caches.match(DATA_URL).then(function(res){ return res ? res.json() : null; }).then(function(json){
+        if (json){ data = json; start(); }
+        else { elText.innerHTML = '<p class="empty">محتاج نت مرة واحدة عشان التطبيق يحمّل البوستات.</p>'; }
+      });
+    });
+  }
+
+  if ("serviceWorker" in navigator){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("sw.js").catch(function(){});
+    });
+  }
+  load();
+})();
+</script>
+</body>
+</html>
