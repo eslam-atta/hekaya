@@ -1,4 +1,4 @@
-const VERSION = "hekaya-v1";
+const VERSION = "hekaya-v2";
 const SHELL = [
   "./",
   "index.html",
@@ -24,13 +24,18 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Data file: network first, cache fallback. Everything else: cache first.
+// Pages and the data file: network first, cache fallback (so edits show up).
+// Everything else (icons, manifest): cache first.
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.endsWith("/posts.json")) {
+  const isData = url.pathname.endsWith("/posts.json");
+  const isPage = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html");
+
+  if (isData || isPage) {
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -38,7 +43,7 @@ self.addEventListener("fetch", (event) => {
           caches.open(VERSION).then((cache) => cache.put(req, copy));
           return res;
         })
-        .catch(() => caches.match(req).then((cached) => cached || caches.match("posts.json")))
+        .catch(() => caches.match(req).then((cached) => cached || caches.match("index.html")))
     );
     return;
   }
@@ -48,7 +53,7 @@ self.addEventListener("fetch", (event) => {
       if (cached) return cached;
       return fetch(req)
         .then((res) => {
-          if (res && res.status === 200 && url.origin === self.location.origin) {
+          if (res && res.status === 200) {
             const copy = res.clone();
             caches.open(VERSION).then((cache) => cache.put(req, copy));
           }
