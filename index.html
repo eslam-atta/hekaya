@@ -28,9 +28,28 @@
     color:var(--ink);
     font-family:"Noto Naskh Arabic","Amiri","Scheherazade New","Segoe UI",Tahoma,serif;
     min-height:100vh;
-    padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px);
+    padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 132px);
     display:flex;flex-direction:column;
   }
+  /* اسم صاحب التطبيق كعلامة مائية في الخلفية، تحت الكارت ومش تحت أي نص */
+  .watermark{
+    position:fixed;
+    left:50%;
+    bottom:0;
+    z-index:0;
+    transform:translate(-50%, 34%) rotate(-6deg);
+    font-family:inherit;
+    font-weight:700;
+    font-size:clamp(86px, 25vw, 230px);
+    line-height:1;
+    letter-spacing:.01em;
+    color:rgba(26,23,20,.062);
+    white-space:nowrap;
+    pointer-events:none;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+  header,main{position:relative;z-index:1}
   header{
     position:sticky;top:0;z-index:10;
     background:rgba(244,239,228,.94);
@@ -95,6 +114,7 @@
 </style>
 </head>
 <body>
+<div class="watermark" aria-hidden="true">إسلام عطا</div>
 <div class="offline">إنت أوفلاين. التطبيق شغال من الموبايل، والبوست بيتغير كل ساعة زي ما هو.</div>
 <header>
   <div class="bar">
